@@ -4,7 +4,7 @@
   "version": "1.0.0",
   "scripts": {
     "start": "node --env-file-if-exists=.env server.js",
-    "test": "node tests/calculations.test.js && node tests/role-access.test.js && node tests/advanced-features.test.js && node tests/phase-one.test.js",
+    "test": "node -r ./tests/test-env.js tests/calculations.test.js && node -r ./tests/test-env.js tests/role-access.test.js && node -r ./tests/test-env.js tests/advanced-features.test.js && node -r ./tests/test-env.js tests/phase-one.test.js",
     "lint": "node --check server.js && node --check app.js && node --check farmer-portal.js && node --check advanced-features.js && node --check phase-one.js",
     "typecheck": "node --check server.js && node --check farmer-portal.js && node --check advanced-features.js && node --check phase-one.js",
     "validate": "npm run lint && npm test",

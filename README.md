@@ -1,116 +1,70 @@
-# Kisan Kart :- https://github.com/Pinakshhh/kisan-kart-india-2026
+# Kisan Kart
 
-Website Link :- https://kisan-kart-india-2026.patelpinaksh084.chatgpt.site/
+Kisan Kart is a farm-to-customer marketplace with database-backed accounts, farmer onboarding and verification, location-aware shopping, multi-farmer orders, inventory history, privacy-safe traceability, logistics workflows and human-reviewed AI decision support.
 
-Kisan Kart is a farm-to-customer marketplace that connects customers, verified farmers, business buyers, collection-centre operators, delivery partners and administrators. The repository contains the browser application, local Node.js API, Cloudflare Worker API, database migrations, automated tests and deployment configuration used by the current project.
+## Run locally
 
-## Current capabilities
+Requires Node.js 18 or newer.
 
-- Customer, farmer and business-buyer registration
-- Email verification and password-reset token flows
-- Secure, database-backed sessions with optional Remember Me
-- Server-side role and ownership enforcement
-- Farmer onboarding and administrator verification workflow
-- Location-aware marketplace, serviceability and delivery estimates
-- Cart, stock validation, multi-farmer checkout and order tracking
-- Farmer-scoped orders, inventory history and notifications
-- Collection, quality, delivery and traceability workflows
-- Demand, pricing, waste-risk and route decision-support features clearly marked as estimates or simulations
-- Customer profiles, saved addresses, notifications and support tickets
-
-## Technology
-
-- Frontend: HTML, CSS and browser JavaScript
-- Local backend: Node.js HTTP server
-- Hosted backend: Cloudflare Worker-compatible JavaScript
-- Local data: JSON development store
-- Hosted data: Cloudflare D1 with SQL migrations
-- Optional integrations: Google OAuth and Resend transactional email
-- Tests: Node.js test runner and integration scripts
-
-## Repository structure
-
-```text
-assets/                 Brand and marketplace images
-data/db.json            Sanitized local development seed
-migrations/             PostgreSQL reference migrations
-.openai/drizzle/         Cloudflare D1 migrations
-.openai/hosting.json     Sites hosting bindings
-worker/index.js          Hosted API worker
-server.js                Local Node.js API and static server
-app.js                   Public marketplace and checkout UI
-farmer-portal.js         Authentication, role routing and farmer portal
-advanced-features.js     Extended dashboards and workflows
-phase-one.js             Additional marketplace features
-tests/                   Automated integration and calculation tests
-scripts/build-sites.js   Production bundle builder
-```
-
-## Local setup
-
-Requirements: Node.js 18 or newer and npm.
-
-```bash
+```powershell
 npm install
-copy .env.example .env
 npm start
 ```
 
-On macOS or Linux, replace the `copy` command with `cp`. Set `PORT`, `NODE_ENV` and `APP_URL` in `.env` as needed. Open `http://127.0.0.1:4173/#home` when using port 4173.
+Open `http://127.0.0.1:4173/#home`. The sanitized seed contains no passwords. To use seeded development accounts, set your own strong `DEMO_SEED_PASSWORD` in a private `.env` file. The `/api/auth/demo-login` testing shortcut is unavailable when `NODE_ENV=production`.
 
-The exported database contains no passwords, sessions or recovery tokens. To enable seeded development accounts locally, set your own strong `DEMO_SEED_PASSWORD` in `.env`. Never use a development seed password in production.
+## Authentication and roles
 
-## Environment variables
+Email sign-in uses scrypt password hashes locally and PBKDF2 on the Sites edge runtime. Sessions are random, hashed at rest, HttpOnly, SameSite cookies. Registration is limited to Customer, Farmer and Business Buyer. Password reset and email verification tokens are one-time, hashed and expire quickly. A farmer reaches the full portal only after email verification, completed onboarding and admin verification.
 
-| Variable | Purpose |
-| --- | --- |
-| `PORT` | Local HTTP port |
-| `NODE_ENV` | Runtime mode, such as `development` or `production` |
-| `APP_URL` | Exact application origin used by callbacks and emails |
-| `GOOGLE_CLIENT_ID` | Optional Google OAuth client ID |
-| `GOOGLE_CLIENT_SECRET` | Optional Google OAuth server secret |
-| `RESEND_API_KEY` | Optional Resend API key for transactional email |
-| `EMAIL_FROM` | Verified sender used for verification and reset emails |
-| `DEMO_EMAIL_MODE` | Development-only verification-link mode |
-| `DEMO_SEED_PASSWORD` | Optional local-only password for seeded accounts |
+Navigation is generated from the authenticated database role. API guards and resource ownership checks are server-side; hiding links is not treated as authorization.
 
-Copy `.env.example` to `.env` and supply values privately. Never commit `.env` or provider credentials.
+Google OAuth is optional for the local Node runtime. See [AUTH_SETUP.md](AUTH_SETUP.md).
 
-## Authentication and authorization
+## Data and migrations
 
-Public registration is limited to `CUSTOMER`, `FARMER` and `BUSINESS_BUYER`. Administrator, collection-operator and delivery-partner roles are assigned privately. Farmer portal access requires authentication, verified email, completed onboarding and approved farmer verification.
+- Local development: `data/db.json`
+- Sites deployment: D1 binding `DB`, created from `.openai/drizzle/0001_kisan_kart_core.sql`
+- PostgreSQL production reference: `migrations/001_*.sql` through `migrations/006_account_security_and_ownership.sql`
 
-The local server hashes passwords with scrypt. The Worker uses PBKDF2 because it runs on the Web Crypto API. Sessions and one-time tokens are stored as hashes. Protected APIs validate roles and record ownership on the server.
+The schema includes users and profiles, farms, crops, listings, inventory batches/history, parent orders, farmer-scoped suborders, payments, centres/tasks, quality, delivery, traceability, notifications, forecasts, waste risk and audit logs. Foreign keys and ownership indexes cover the critical relationships.
 
-## Database
+## Delivery and checkout
 
-- Local development uses `data/db.json`.
-- Sites deployment uses the `DB` D1 binding declared in `.openai/hosting.json`.
-- D1 migrations are in `.openai/drizzle/`.
-- PostgreSQL reference migrations are in `migrations/`.
+The pilot supports only configured PIN codes: New Delhi `110001`, Gurugram `122001`, and Mehsana `384001`. Serviceability controls product context, fee and delivery estimate. Checkout revalidates stock and price on the server. Multi-farmer carts create one parent order and one private farmer order per supplier. Cash on delivery works; online payment remains clearly marked simulated.
 
-Important entities include users, profiles, farms, crops, listings, inventory, orders, farmer suborders, payments, collection tasks, quality inspections, delivery tasks, traceability events, notifications, support tickets and audit logs.
+## AI and logistics scope
 
-## Validation
+Demand, price, route, visual-quality and waste-risk outputs are decision-support estimates. They require human approval and do not claim guaranteed income, food safety or autonomous operational control. Cold-storage sensor values remain simulated.
 
-```bash
+## Test and build
+
+```powershell
 npm run lint
 npm run typecheck
 npm test
 npm run build
 ```
 
-The test suite covers authentication, verification, password recovery, role protection, farmer and customer ownership, order isolation, stock validation, service areas, traceability and operational workflows.
+The tests cover registration and email verification, password security and recovery, role protection, farmer ownership, admin verification, stock validation, supported locations, multi-farmer order isolation, inventory history, traceability, AI disclaimers and business/collection workflows.
 
-## Production notes
+## Environment variables
 
-- Keep `DEMO_EMAIL_MODE` disabled in production.
-- Configure real email-provider credentials before enabling public registration.
-- Configure Google OAuth only with server-side secrets and exact callback origins.
-- Use private object storage and signed URLs before accepting identity documents or bank files.
-- Online payments remain explicitly simulated; connect a regulated provider before accepting money.
-- AI and logistics recommendations require human approval.
+- `PORT` — local port; defaults to 4173.
+- `NODE_ENV` — set `production` on a real Node deployment.
+- `APP_URL` — exact public origin; required for Google OAuth.
+- `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET` — optional Google OAuth credentials.
+- `DEMO_EMAIL_MODE` — Sites hackathon mode only. `true` returns verification/reset links in the UI; use `false` with a transactional email provider for a real launch.
+- `DEMO_SEED_PASSWORD` — optional local-only password for sanitized development accounts; never use it in production.
 
-## License
+Never commit real secrets. The public Sites runtime receives D1 as binding `DB` and static files as `ASSETS`.
 
-No open-source license is included. Add a license only after the project owner chooses the intended usage terms.
+## SEO and deployment
+
+The HTML source contains a crawlable H1 and core content, canonical and Open Graph metadata, semantic sections and JSON-LD. `robots.txt` and `sitemap.xml` are included. Run `npm run build` before saving a Sites version. The public deployment is:
+
+`https://kisan-kart-india-2026.patelpinaksh084.chatgpt.site/`
+
+## Remaining production work
+
+Before accepting real payments or operating a physical supply chain, connect a transactional email provider, replace simulated UPI with a regulated payment gateway and webhooks, connect real maps/vehicle telemetry and sensor providers, add malware scanning for uploads, move local JSON deployments to PostgreSQL, and run an independent security/accessibility review.
