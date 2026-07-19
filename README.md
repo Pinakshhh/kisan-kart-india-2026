@@ -1,5 +1,5 @@
 # Kisan Kart
-
+Website https://kisan-kart-india-2026.patelpinaksh084.chatgpt.site/
 Kisan Kart is a farm-to-customer marketplace with database-backed accounts, farmer onboarding and verification, location-aware shopping, multi-farmer orders, inventory history, privacy-safe traceability, logistics workflows and human-reviewed AI decision support.
 
 ## Run locally
