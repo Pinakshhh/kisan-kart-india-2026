@@ -1,0 +1,8 @@
+@media (max-width: 720px) {
+  .dashboard { grid-template-columns: minmax(0, 1fr); width: 100%; overflow: hidden; }
+  .side { width: 100%; min-width: 0; }
+  .dash-main { width: 100%; min-width: 0; }
+  .dash-main .panel { min-width: 0; max-width: 100%; }
+  .metric-grid { min-width: 0; }
+  .table-wrap { max-width: 100%; overflow: auto; }
+}

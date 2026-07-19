@@ -1,0 +1,9 @@
+User-agent: *
+Allow: /
+Disallow: /api/admin/
+Disallow: /api/farmer/
+Disallow: /api/customer/
+Disallow: /api/business/
+Disallow: /api/collection/
+Disallow: /api/delivery/
+Sitemap: https://kisan-kart-india-2026.patelpinaksh084.chatgpt.site/sitemap.xml

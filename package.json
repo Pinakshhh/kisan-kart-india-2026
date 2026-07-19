@@ -1,0 +1,16 @@
+{
+  "name": "kisan-kart-farmer-portal",
+  "private": true,
+  "version": "1.0.0",
+  "scripts": {
+    "start": "node --env-file-if-exists=.env server.js",
+    "test": "node tests/calculations.test.js && node tests/role-access.test.js && node tests/advanced-features.test.js && node tests/phase-one.test.js",
+    "lint": "node --check server.js && node --check app.js && node --check farmer-portal.js && node --check advanced-features.js && node --check phase-one.js",
+    "typecheck": "node --check server.js && node --check farmer-portal.js && node --check advanced-features.js && node --check phase-one.js",
+    "validate": "npm run lint && npm test",
+    "build": "npm run validate && node scripts/build-sites.js"
+  },
+  "dependencies": {
+    "qrcode": "^1.5.4"
+  }
+}
